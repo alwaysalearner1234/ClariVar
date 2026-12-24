@@ -74,7 +74,7 @@ class ClinVarClient:
         self.limiter = NCBI_LIMITER
 
     def _params(self, extra: dict[str, Any]) -> dict[str, Any]:
-        params = {"retmode": "json", "tool": "genomex_cvt_explorer"}
+        params = {"retmode": "json", "tool": "clarivar"}
         if self.api_key:
             params["api_key"] = self.api_key
         params.update(extra)

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Repository-specific guidance for ClariVar (GenomeX 2026).
+Repository-specific guidance for ClariVar.
 
 ## Purpose and non-negotiables
 

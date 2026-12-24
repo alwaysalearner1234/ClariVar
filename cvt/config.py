@@ -133,6 +133,6 @@ DATA_SOURCES = [
 ]
 
 USER_AGENT = (
-    "GenomeX2026-ClinicalVariantTriage/1.0 "
+    "ClariVar/1.0 "
     "(educational variant triage; +https://rest.ensembl.org)"
 )
