@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clinical Variant Triage &amp; VUS Explorer</title>
+    <meta
+      name="description"
+      content="Educational triage of rsIDs, HGVS, SPDI and VCF-style variants using Ensembl VEP and ClinVar, with explicit VUS evidence gaps and assembly provenance."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-dna" viewBox="0 0 24 24">
+        <path d="M7 3c0 4.5 10 4.5 10 9s-10 4.5-10 9" />
+        <path d="M17 3c0 4.5-10 4.5-10 9s10 4.5 10 9" />
+        <path d="M8.4 6.5h7.2M8.4 10.5h7.2M8.4 14.5h7.2M8.4 18.5h7.2" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3.2 19 6v5.1c0 4.3-2.9 7.3-7 8.7-4.1-1.4-7-4.4-7-8.7V6l7-2.8Z" />
+        <path d="M9.3 12.2l1.9 1.9 3.7-3.8" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 10.5v6M12 7.5h.01" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.2 4.2" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3.5v11M8 11l4 4 4-4" />
+        <path d="M4.5 16.5v2.2c0 .9.7 1.6 1.6 1.6h11.8c.9 0 1.6-.7 1.6-1.6v-2.2" />
+      </symbol>
+      <symbol id="i-transcript" viewBox="0 0 24 24">
+        <path d="M6 3.5h8.5L19 8v12.5H6z" />
+        <path d="M14 3.5V8h4.5M9 12h7M9 15.5h7M9 19h4" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 3.6 21 20H3L12 3.6Z" />
+        <path d="M12 9.5v4.8M12 17.3h.01" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8 12.2 2.6 2.6L16 9.4" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M4.5 12h14M13 6.5l5.5 5.5L13 17.5" />
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path d="M14 4.5h5.5V10M19.5 4.5 11 13" />
+        <path d="M18 14.5v4.2c0 .7-.6 1.3-1.3 1.3H5.8c-.7 0-1.3-.6-1.3-1.3V7.8c0-.7.6-1.3 1.3-1.3h4.4" />
+      </symbol>
+      <symbol id="i-spinner" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" opacity=".25" />
+        <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+        <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3.8 19.2c.4-3 2.4-4.7 5.2-4.7s4.8 1.7 5.2 4.7" />
+        <path d="M15.5 5.2a3 3 0 0 1 0 5.8M17 14.7c2 .4 3.2 1.9 3.5 4.2" />
+      </symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24">
+        <path d="M3 12h4l2.2-5.2L13 17l2.4-5H21" />
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24">
+        <path d="M4 20V4M4 20h16" />
+        <path d="M8 16v-4M12.5 16V8M17 16v-6" />
+      </symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24">
+        <path d="m12 3.5 8.5 4.3L12 12 3.5 7.8 12 3.5Z" />
+        <path d="m4.5 12 7.5 3.8 7.5-3.8M4.5 16.2l7.5 3.8 7.5-3.8" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m8 10 4 4 4-4" />
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="page">
+      <header class="site-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg class="icon"><use href="#i-dna"></use></svg>
+          </div>
+          <div class="brand-copy">
+            <p class="eyebrow">GenomeX 2026 · Variant interpretation lab</p>
+            <h1>Clinical Variant Triage &amp; VUS Explorer</h1>
+            <p class="subtitle">
+              Predicted molecular consequence <span class="neq">≠</span> confirmed clinical pathogenicity
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="assembly-badge" id="header-assembly">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="header-assembly-text">GRCh38 · rest.ensembl.org</span>
+          </span>
+          <button class="btn btn-ghost" id="about-btn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+            About &amp; Methodology
+          </button>
+        </div>
+      </header>
+
+      <aside class="privacy-banner" aria-label="Privacy warning">
+        <div class="privacy-icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-shield"></use></svg>
+        </div>
+        <div>
+          <strong>Privacy warning.</strong>
+          Paste synthetic or public variants only. Never enter identifiable patient data — names,
+          medical record numbers, dates of birth, pedigrees, or any protected health information.
+          <span class="privacy-sub"
+            >Variants are sent to Ensembl and NCBI for annotation. This app stores no input and no
+            results.</span
+          >
+        </div>
+      </aside>
+
+      <main id="main">
+        <section class="card section" id="input-section" aria-labelledby="input-title">
+          <div class="section-head">
+            <span class="section-number" aria-hidden="true">1</span>
+            <div>
+              <h2 id="input-title">Variant input</h2>
+              <p>
+                Paste up to 200 rsIDs, HGVS notations, SPDI strings, or VCF-style lines — one per
+                line. Comments starting with <code>#</code> are ignored.
+              </p>
+            </div>
+          </div>
+
+          <div class="assembly-row">
+            <div class="assembly-control">
+              <span class="field-label" id="assembly-label">Reference assembly</span>
+              <div class="segmented" role="group" aria-labelledby="assembly-label">
+                <button type="button" data-assembly="GRCh38" aria-pressed="true">
+                  GRCh38 <span class="seg-note">default</span>
+                </button>
+                <button type="button" data-assembly="GRCh37" aria-pressed="false">GRCh37</button>
+              </div>
+            </div>
+            <p class="assembly-note" id="assembly-note">
+              Coordinates are interpreted on <strong>GRCh38</strong> (hg38) through
+              <code>rest.ensembl.org</code>. Assemblies are never mixed or converted.
+            </p>
+          </div>
+
+          <label class="sr-only" for="variant-input">Variants to triage</label>
+          <div class="textarea-wrap">
+            <textarea
+              id="variant-input"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              placeholder="rs113993960&#10;NM_000492.3:c.1521_1523del&#10;NC_000017.11:7675087:C:T&#10;7 117559591 rs113993960 TCTT T"
+            ></textarea>
+            <div class="textarea-meta">
+              <span id="line-count">0 / 200 variants</span>
+              <span class="format-hint">rsID · HGVS · SPDI · VCF</span>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Try a preset</span>
+            <div class="presets" id="presets"></div>
+          </div>
+
+          <div class="input-actions">
+            <button class="btn btn-primary" id="run-btn" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
+              <span class="btn-label">Run Triage</span>
+            </button>
+            <button class="btn btn-ghost" id="clear-btn" type="button">Clear</button>
+            <span class="run-hint" id="run-hint">Ensembl VEP + ClinVar · typical run 5–30 s</span>
+          </div>
+          <div class="inline-error" id="input-error" role="alert" hidden></div>
+        </section>
+
+        <section class="card section" id="summary-section" aria-labelledby="summary-title">
+          <div class="section-head">
+            <span class="section-number" aria-hidden="true">2</span>
+            <div>
+              <h2 id="summary-title">Summary &amp; filters</h2>
+              <p>Counts follow ClinVar's germline classification, not a re-interpretation by this app.</p>
+            </div>
+          </div>
+
+          <div class="stale-banner" id="stale-banner" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <span id="stale-text"></span>
+            <button class="btn btn-small" id="rerun-btn" type="button">Re-run triage</button>
+          </div>
+
+          <div class="stat-grid" id="stat-grid">
+            <div class="stat stat-total">
+              <span class="stat-label">Total variants</span>
+              <span class="stat-value" id="stat-total">0</span>
+              <span class="stat-caption" id="stat-total-caption">No run yet</span>
+            </div>
+            <div class="stat stat-pathogenic">
+              <span class="stat-label">Pathogenic / Likely pathogenic</span>
+              <span class="stat-value" id="stat-pathogenic">0</span>
+              <span class="stat-caption" id="stat-pathogenic-caption">ClinVar P/LP</span>
+            </div>
+            <div class="stat stat-vus">
+              <span class="stat-label">VUS</span>
+              <span class="stat-value" id="stat-vus">0</span>
+              <span class="stat-caption" id="stat-vus-caption">Uncertain or conflicting</span>
+            </div>
+            <div class="stat stat-benign">
+              <span class="stat-label">Benign / Likely benign</span>
+              <span class="stat-value" id="stat-benign">0</span>
+              <span class="stat-caption" id="stat-benign-caption">ClinVar B/LB</span>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-pills" id="filter-pills" role="group" aria-label="Filter by classification">
+              <button type="button" class="pill" data-filter="all" aria-pressed="true">
+                All <span class="pill-count">0</span>
+              </button>
+              <button type="button" class="pill" data-filter="pathogenic" aria-pressed="false">
+                Pathogenic &amp; LP <span class="pill-count">0</span>
+              </button>
+              <button type="button" class="pill" data-filter="vus" aria-pressed="false">
+                VUS <span class="pill-count">0</span>
+              </button>
+              <button type="button" class="pill" data-filter="benign" aria-pressed="false">
+                Benign &amp; LB <span class="pill-count">0</span>
+              </button>
+              <button type="button" class="pill" data-filter="other" aria-pressed="false">
+                Other / unknown <span class="pill-count">0</span>
+              </button>
+            </div>
+            <div class="search-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input
+                id="search"
+                type="search"
+                placeholder="Search gene or rsID"
+                aria-label="Search by gene, rsID, consequence or ClinVar significance"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <p class="result-meta" id="result-meta" aria-live="polite">
+            Run a triage to populate the summary and filters.
+          </p>
+        </section>
+
+        <section class="section results-section" id="results-section" aria-labelledby="results-title">
+          <div class="section-head outside">
+            <span class="section-number" aria-hidden="true">3</span>
+            <div>
+              <h2 id="results-title">Variant triage cards</h2>
+              <p>
+                Each card states the ClinVar classification, the VEP consequence, coordinates and
+                alleles. Open the transcript drawer to see every transcript consequence.
+              </p>
+            </div>
+          </div>
+
+          <div class="empty-state card" id="results-empty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg class="icon"><use href="#i-layers"></use></svg>
+            </div>
+            <h3>No variants triaged yet</h3>
+            <p>
+              Paste variants in Section 1 or load a preset. Results will appear here as cards you can
+              filter, search and inspect transcript by transcript.
+            </p>
+          </div>
+
+          <div class="loading-panel card" id="loading-panel" hidden aria-live="polite">
+            <div class="spinner" aria-hidden="true">
+              <svg class="icon"><use href="#i-spinner"></use></svg>
+            </div>
+            <div>
+              <h3 id="loading-title">Annotating variants…</h3>
+              <p id="loading-detail">
+                Resolving IDs, running Ensembl VEP, then querying ClinVar. Long lists can take up to a
+                minute.
+              </p>
+              <p class="loading-elapsed"><span id="loading-elapsed">0.0</span> s elapsed</p>
+            </div>
+          </div>
+
+          <div class="variant-grid" id="variant-grid" aria-live="polite"></div>
+
+          <div class="card error-panel" id="error-panel" hidden>
+            <div class="error-head">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <h3>Inputs that could not be resolved</h3>
+            </div>
+            <ul id="error-list"></ul>
+          </div>
+        </section>
+
+        <section class="card section vus-section" id="vus-section" aria-labelledby="vus-title">
+          <div class="section-head">
+            <span class="section-number amber" aria-hidden="true">4</span>
+            <div>
+              <h2 id="vus-title">Evidence gaps &amp; VUS</h2>
+              <p>
+                Variants of uncertain significance are not “probably pathogenic.” They are variants
+                whose evidence is incomplete.
+              </p>
+            </div>
+          </div>
+
+          <div class="amber-callout">
+            <div class="amber-icon" aria-hidden="true">
+              <svg class="icon"><use href="#i-alert"></use></svg>
+            </div>
+            <div>
+              <h3>Why a consequence term and a rare allele do not prove disease</h3>
+              <p>
+                VEP terms such as <code>missense_variant</code>, <code>splice_region_variant</code> or
+                <code>inframe_deletion</code> describe a <em>predicted</em> effect on a transcript.
+                They do not measure whether the protein loses function, whether the variant segregates
+                with disease, or whether it is observed in unaffected people. A low allele frequency is
+                also not evidence of pathogenicity: most rare variants are benign, and allele frequency
+                depends on ancestry and ascertainment.
+              </p>
+              <p>
+                A defensible interpretation needs population frequency in the right ancestry group,
+                conservation and constraint, family segregation, functional assays, in silico
+                concordance, and a reviewed ClinVar record — assembled under ACMG/AMP rules by qualified
+                curators.
+              </p>
+            </div>
+          </div>
+
+          <div class="vus-header-row">
+            <h3>Automatically generated VUS evidence gaps</h3>
+            <span class="vus-count" id="vus-count">0 VUS in this run</span>
+          </div>
+          <div class="vus-grid" id="vus-grid">
+            <div class="vus-empty">
+              Run a triage to generate a gap card for every VUS or conflicting variant.
+            </div>
+          </div>
+        </section>
+
+        <section class="card section" id="export-section" aria-labelledby="export-title">
+          <div class="section-head">
+            <span class="section-number" aria-hidden="true">5</span>
+            <div>
+              <h2 id="export-title">Export &amp; provenance</h2>
+              <p>
+                Every export carries the assembly, Ensembl API host, timestamp and educational
+                disclaimer.
+              </p>
+            </div>
+          </div>
+
+          <div class="export-actions">
+            <button class="btn btn-primary" id="export-csv" type="button" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              Download CSV
+            </button>
+            <button class="btn btn-outline" id="export-json" type="button" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              Download JSON
+            </button>
+            <button class="btn btn-outline" id="export-md" type="button" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              Download Markdown
+            </button>
+          </div>
+
+          <dl class="provenance" id="provenance">
+            <div><dt>Genome assembly</dt><dd id="prov-assembly">—</dd></div>
+            <div><dt>Ensembl API host</dt><dd id="prov-host">—</dd></div>
+            <div><dt>ClinVar source</dt><dd id="prov-clinvar">—</dd></div>
+            <div><dt>Generated (UTC)</dt><dd id="prov-time">—</dd></div>
+            <div><dt>App / methodology</dt><dd id="prov-version">—</dd></div>
+            <div><dt>Request ID</dt><dd id="prov-request">—</dd></div>
+          </dl>
+
+          <p class="disclaimer" id="disclaimer">
+            <strong>Educational use only.</strong> This tool does not provide a clinical diagnosis, an
+            ACMG/AMP classification, or medical advice. Predicted molecular consequence and allele
+            rarity are not evidence of clinical pathogenicity. Confirm every variant in ClinVar, gnomAD
+            and the primary literature before any research or clinical use.
+          </p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>
+          <strong>GenomeX 2026</strong> · Clinical Variant Triage &amp; VUS Explorer ·
+          <span id="footer-version">v1.0.0</span>
+        </p>
+        <p>
+          Data: Ensembl REST (VEP, Variant Recoder, Variation) and NCBI ClinVar. Not a medical device.
+        </p>
+      </footer>
+    </div>
+
+    <dialog class="modal" id="about-dialog" aria-labelledby="about-title">
+      <div class="modal-inner">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">About &amp; methodology</p>
+            <h2 id="about-title">How this explorer works</h2>
+          </div>
+          <button class="icon-btn" type="button" data-close-dialog="about-dialog" aria-label="Close About and Methodology">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+        <div class="modal-body" id="about-body"></div>
+      </div>
+    </dialog>
+
+    <dialog class="drawer" id="transcript-dialog" aria-labelledby="transcript-title">
+      <div class="drawer-inner">
+        <div class="drawer-header">
+          <div class="drawer-title-row">
+            <div>
+              <p class="eyebrow" id="transcript-eyebrow">Transcript consequences</p>
+              <h2 id="transcript-title">Variant</h2>
+              <p class="drawer-sub" id="transcript-sub"></p>
+            </div>
+            <button class="icon-btn" type="button" data-close-dialog="transcript-dialog" aria-label="Close transcript drawer">
+              <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+            </button>
+          </div>
+          <div class="drawer-summary" id="transcript-summary"></div>
+          <div class="drawer-tools">
+            <div class="search-wrap compact">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input
+                id="tx-search"
+                type="search"
+                placeholder="Filter transcripts, biotypes or consequences"
+                aria-label="Filter transcripts"
+                autocomplete="off"
+              />
+            </div>
+            <button
+              class="btn btn-small"
+              id="tx-canonical-toggle"
+              type="button"
+              aria-pressed="false"
+              title="Show only canonical transcripts"
+            >
+              Canonical only
+            </button>
+            <span class="tx-visible" id="tx-visible" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="drawer-body" id="transcript-list"></div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="/static/export.js" defer></script>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
