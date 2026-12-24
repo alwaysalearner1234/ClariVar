@@ -1,6 +1,5 @@
 # ClariVar
 
-**GenomeX 2026 · Variant Interpretation Lab**
 
 > Predicted molecular consequence ≠ confirmed clinical pathogenicity
 
