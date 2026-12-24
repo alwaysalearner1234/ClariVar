@@ -33,7 +33,7 @@ class ApiTests(unittest.TestCase):
     def test_index_is_served_with_security_headers(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Clinical Variant Triage", response.get_data(as_text=True))
+        self.assertIn("ClariVar", response.get_data(as_text=True))
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
         self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
 

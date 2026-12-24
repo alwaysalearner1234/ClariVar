@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Repository-specific guidance for the Clinical Variant Triage & VUS Explorer (GenomeX 2026).
+Repository-specific guidance for ClariVar (GenomeX 2026).
 
 ## Purpose and non-negotiables
 

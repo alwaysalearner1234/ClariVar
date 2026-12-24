@@ -1,4 +1,4 @@
-# Clinical Variant Triage & VUS Explorer
+# ClariVar
 
 **GenomeX 2026 · Variant Interpretation Lab**
 

@@ -1,6 +1,6 @@
-"""Application-wide constants for the Clinical Variant Triage & VUS Explorer."""
+"""Application-wide constants for ClariVar."""
 
-APP_NAME = "Clinical Variant Triage & VUS Explorer"
+APP_NAME = "ClariVar"
 APP_VERSION = "1.0.0"
 METHODOLOGY_VERSION = "2026.1"
 

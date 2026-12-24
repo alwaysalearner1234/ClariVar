@@ -1,7 +1,7 @@
 "use strict";
 
 /* ==========================================================================
-   Clinical Variant Triage & VUS Explorer — frontend
+   ClariVar — frontend
    ========================================================================== */
 
 const {
@@ -30,7 +30,7 @@ const state = {
 };
 
 const FALLBACK_META = {
-  app_name: "Clinical Variant Triage & VUS Explorer",
+  app_name: "ClariVar",
   app_version: "1.0.0",
   methodology_version: "2026.1",
   default_assembly: "GRCh38",
@@ -1357,7 +1357,7 @@ function exportCsv() {
   const result = state.result;
   if (!result) return;
   downloadFile(
-    `variant-triage_${result.meta.assembly}_${fileStamp()}.csv`,
+    `clarivar_${result.meta.assembly}_${fileStamp()}.csv`,
     `\ufeff${buildCsv(result)}`,
     "text/csv;charset=utf-8"
   );
@@ -1368,7 +1368,7 @@ function exportJson() {
   const result = state.result;
   if (!result) return;
   downloadFile(
-    `variant-triage_${result.meta.assembly}_${fileStamp()}.json`,
+    `clarivar_${result.meta.assembly}_${fileStamp()}.json`,
     buildJson(result),
     "application/json;charset=utf-8"
   );
@@ -1379,7 +1379,7 @@ function exportMarkdown() {
   const result = state.result;
   if (!result) return;
   downloadFile(
-    `variant-triage_${result.meta.assembly}_${fileStamp()}.md`,
+    `clarivar_${result.meta.assembly}_${fileStamp()}.md`,
     buildMarkdown(result),
     "text/markdown;charset=utf-8"
   );

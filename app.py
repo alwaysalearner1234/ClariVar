@@ -1,4 +1,4 @@
-"""Flask entry point for the Clinical Variant Triage & VUS Explorer."""
+"""Flask entry point for ClariVar."""
 
 from __future__ import annotations
 

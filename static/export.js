@@ -187,7 +187,7 @@
     const meta = result.meta;
     const lines = [];
 
-    lines.push("# Clinical Variant Triage & VUS Explorer — export");
+    lines.push("# ClariVar — export");
     lines.push("");
     lines.push(`- **Generated (UTC):** ${meta.generated_at_display} (${meta.generated_at})`);
     lines.push(`- **Genome assembly:** ${meta.assembly} — ${meta.assembly_description || ""}`);
